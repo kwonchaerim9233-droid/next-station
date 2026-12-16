@@ -1139,7 +1139,7 @@ function renderTicket(it,body){const T=SECRET_INFO;
   <div class="edu str"><h3>강점</h3><ul>${T.strength.map(q=>`<li>${q}</li>`).join('')}</ul></div>
   <div class="edu"><h3>자격 · 학력</h3><ul>${T.qual.map(q=>`<li>${q}</li>`).join('')}</ul></div>
   <div class="edu"><h3>교육</h3><ul>${T.edu.map(q=>`<li>${q}</li>`).join('')}</ul></div>
-  <div class="contact"><a class="button dl" href="assets/docs/portfolio.pdf" download="권채림_포트폴리오.pdf">포트폴리오 PDF 다운받기</a><a class="button dl" href="assets/docs/resume.pdf" download="권채림_이력서.pdf">이력서 다운받기</a><small>${T.email}</small></div>
+  <div class="contact"><a class="button dl" href="assets/docs/portfolio.pdf" download="권채림_포트폴리오.pdf">포트폴리오 PDF 다운받기</a><a class="button dl" href="assets/docs/resume.pdf" download="권채림_이력서.pdf">${DOCS.res}</a><small>${T.email}</small></div>
  </div><div><h3>지나온 역 · ROUTE</h3><ol class="line">${T.route.map(r=>`<li><time>${r[0]}</time><div class="st"><b>${r[1]}</b><em>${r[3]}</em></div><p>${r[2]}</p><button type="button" data-go="${r[4][0]}" data-gp="${r[4][1]}">${ITEM[r[4][0]].obj}에서 기록 보기 →</button></li>`).join('')}
   <li class="next"><time>NEXT</time><div class="st"><b>다음 역 · The Next Station</b></div><p>${T.name}로서, 함께 일할 회사에서 다음 여정을 시작합니다.</p><button type="button" class="end-go" id="tkEnd">엔딩 보기 →</button></li></ol></div></div></div>`;
  body.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchItem(b.dataset.go,+b.dataset.gp));
@@ -1213,6 +1213,17 @@ const END_LINES=[[1.0, 3.3, "まもなく、列車がまいります。", "잠�
 const COMPANY=(()=>{try{const v=new URLSearchParams(location.search).get('for');if(!v)return null;
  const s=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
  const [ja,ko]=s.split('|').map(x=>(x||'').trim().slice(0,30));return ja?{ja,ko:ko||ja}:null}catch(e){return null}})();
+const DOCS=(()=>{const D={ok:false,res:'이력서 다운받기'};if(!COMPANY)return D;const key=new TextEncoder().encode(COMPANY.ja+'|'+COMPANY.ko),got={};
+ const h=s=>{let x=(2166136261^s)>>>0;for(const c of key)x=Math.imul(x^c,16777619)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return x>>>0},hx=n=>n.toString(16).padStart(8,'0');
+ const url=n=>'assets/d/'+hx(h(10+n))+hx(h(20+n))+'.bin',name=n=>(n===1?'권채림_이력서_자소서_':'권채림_포트폴리오_')+COMPANY.ko.replace(/[\/:*?"<>|]/g,' ')+'.pdf';
+ const get=n=>got[n]||(got[n]=fetch(url(n)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const u=new Uint8Array(b);let a=h(30+n);
+   for(let i=0;i<u.length;i++){a=(a+0x6D2B79F5)|0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);u[i]^=((t^(t>>>14))>>>24)}
+   if(u[0]!==37||u[1]!==80)throw 0;return URL.createObjectURL(new Blob([u],{type:'application/pdf'}))}).catch(e=>{delete got[n];throw e}));
+ const save=(href,nm)=>{const a=document.createElement('a');a.href=href;a.download=nm;a.dataset.go='1';document.body.append(a);a.click();a.remove()};
+ fetch(url(1),{method:'HEAD'}).then(r=>{if(!r.ok)return;D.ok=true;D.res='이력서·자기소개서 다운받기';document.querySelectorAll('a.dl[href$="resume.pdf"]').forEach(a=>a.textContent=D.res)}).catch(()=>{});
+ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.dl');if(!a||!D.ok||a.dataset.go)return;e.preventDefault();if(a.dataset.busy)return;a.dataset.busy='1';
+  const n=/resume/.test(a.getAttribute('href'))?1:2,t=a.textContent;a.textContent='준비하고 있어요…';get(n).then(u=>save(u,name(n)),()=>save(a.getAttribute('href'),a.download)).finally(()=>{a.textContent=t;delete a.dataset.busy})});
+ return D})();
 const END=(()=>{const el=$('ending'),v=$('endMovie'),A=$('sgA'),B=$('sgB'),sub=$('endSub'),title=$('endTitle'),card=$('endCard');
  const mem={},get=k=>{try{return sessionStorage.getItem(k)}catch(e){return mem[k]||null}},put=(k,x)=>{mem[k]=x;try{sessionStorage.setItem(k,x)}catch(e){}};
  const FIVE=ITEMS.filter(i=>i.cap!==6).map(i=>i.id),ALL=ITEMS.map(i=>i.id),TEST=new URLSearchParams(location.search).get('to')==='end',seen=new Set((get('tns_seen')||'').split(',').filter(Boolean));
